@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: voting-config
+  namespace: {{ include "voting-app.namespace" . }}
+  labels:
+    {{- include "voting-app.labels" . | nindent 4 }}
+data:
+  VOTE_OPTION_A: {{ .Values.options.a | quote }}
+  VOTE_OPTION_B: {{ .Values.options.b | quote }}
+  REDIS_HOST: {{ .Values.config.redisHost | quote }}
+  REDIS_PORT: {{ .Values.config.redisPort | quote }}
+  POSTGRES_HOST: {{ .Values.config.postgresHost | quote }}
+  POSTGRES_PORT: {{ .Values.config.postgresPort | quote }}
+  POSTGRES_DB: {{ .Values.config.postgresDb | quote }}
+  POSTGRES_USER: {{ .Values.config.postgresUser | quote }}
+  OTEL_EXPORTER_OTLP_ENDPOINT: {{ .Values.config.otelEndpoint | quote }}
+  OTEL_SERVICE_NAMESPACE: {{ .Values.config.otelNamespace | quote }}
+  WORKER_POLL_MS: {{ .Values.config.workerPollMs | quote }}
+  CLOUD_MIGRATED: {{ .Values.config.cloudMigrated | quote }}
+  BACKEND_URL: {{ .Values.config.backendUrl | quote }}
+  BACKEND_PUBLIC_URL: {{ .Values.config.backendPublicUrl | quote }}
+  CORS_ORIGINS: {{ .Values.backend.corsOrigins | quote }}

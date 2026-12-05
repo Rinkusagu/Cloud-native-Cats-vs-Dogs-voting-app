@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cats vs Dogs — Vote</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <div class="bg"></div>
+  <main class="shell">
+    <p class="brand">Voting App</p>
+    <h1>Cats vs Dogs</h1>
+    <p class="lede">UI calls <code>POST /api/votes</code> on the backend.</p>
+
+    <div class="ballot" id="ballot" role="group" aria-label="Cast your vote">
+      <button type="button" data-vote="a" class="opt a" id="btnA">
+        <span class="emoji" aria-hidden="true">🐱</span>
+        <span class="label">{{ option_a }}</span>
+      </button>
+      <button type="button" data-vote="b" class="opt b" id="btnB">
+        <span class="emoji" aria-hidden="true">🐶</span>
+        <span class="label">{{ option_b }}</span>
+      </button>
+    </div>
+
+    <p class="thanks" id="status" role="status" hidden></p>
+    <p class="meta">frontend · {{ hostname }} · API <span id="apiHint"></span></p>
+  </main>
+  <script>
+    window.VOTE_CONFIG = {
+      apiBase: {{ (api_base or '')|tojson }},
+      voterId: {{ voter_id|tojson }},
+      optionA: {{ option_a|tojson }},
+      optionB: {{ option_b|tojson }}
+    };
+  </script>
+  <script src="{{ url_for('static', filename='vote.js') }}"></script>
+</body>
+</html>

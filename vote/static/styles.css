@@ -1,0 +1,166 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Outfit:wght@400;600&display=swap");
+
+:root {
+  --ink: #1a1523;
+  --muted: #5c5368;
+  --paper: #f7f2ea;
+  --cat: #c45c26;
+  --dog: #2f6f4e;
+  --glow-cat: rgba(196, 92, 38, 0.35);
+  --glow-dog: rgba(47, 111, 78, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: "Outfit", sans-serif;
+  color: var(--ink);
+}
+
+.bg {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(900px 500px at 15% 20%, var(--glow-cat), transparent 60%),
+    radial-gradient(800px 480px at 85% 25%, var(--glow-dog), transparent 55%),
+    linear-gradient(160deg, #efe6d8 0%, #f7f2ea 45%, #e8f0ea 100%);
+  z-index: -1;
+}
+
+.shell {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 12vh 1.5rem 3rem;
+  text-align: center;
+  animation: rise 0.7s ease both;
+}
+
+.brand {
+  font-size: 0.85rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 0.75rem;
+}
+
+h1 {
+  font-family: "Fraunces", serif;
+  font-size: clamp(2.4rem, 6vw, 3.6rem);
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+  line-height: 1.05;
+}
+
+.lede {
+  color: var(--muted);
+  margin: 0 0 2.25rem;
+  font-size: 1.05rem;
+}
+
+.ballot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.opt {
+  appearance: none;
+  border: 2px solid transparent;
+  border-radius: 1.25rem;
+  padding: 2rem 1rem;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(8px);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  font: inherit;
+  color: inherit;
+}
+
+.opt:hover {
+  transform: translateY(-4px);
+}
+
+.opt.a:hover,
+.opt.a.picked {
+  border-color: var(--cat);
+  box-shadow: 0 12px 32px var(--glow-cat);
+}
+
+.opt.b:hover,
+.opt.b.picked {
+  border-color: var(--dog);
+  box-shadow: 0 12px 32px var(--glow-dog);
+}
+
+.opt.picked {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.emoji {
+  display: block;
+  font-size: 3rem;
+  margin-bottom: 0.5rem;
+}
+
+.label {
+  font-family: "Fraunces", serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.thanks {
+  margin-top: 1.5rem;
+  font-weight: 600;
+  animation: fade 0.4s ease both;
+}
+
+.meta {
+  margin-top: 2.5rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+.pulse {
+  animation: pulse 0.35s ease;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    transform: scale(0.97);
+  }
+}
+
+@media (max-width: 520px) {
+  .shell {
+    padding-top: 8vh;
+  }
+  .ballot {
+    grid-template-columns: 1fr;
+  }
+}

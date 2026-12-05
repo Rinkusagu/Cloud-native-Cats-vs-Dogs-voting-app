@@ -1,0 +1,193 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "lineWidth": 2,
+            "showPoints": "never"
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "id": 1,
+      "targets": [
+        {
+          "expr": "sum(rate(backend_votes_submitted_total[1m])) by (option)",
+          "legendFormat": "{{option}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Vote submissions / sec (backend API)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "lineWidth": 2
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "id": 2,
+      "targets": [
+        {
+          "expr": "sum(rate(worker_votes_processed_total[1m])) by (option)",
+          "legendFormat": "{{option}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Worker processed / sec",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": { "steps": [{ "color": "blue", "value": null }] },
+          "color": { "mode": "thresholds" }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 8 },
+      "id": 6,
+      "targets": [
+        {
+          "expr": "max(backend_votes_total) or sum(backend_votes_current) or sum(result_votes_current) or vector(0)",
+          "legendFormat": "total",
+          "refId": "A"
+        }
+      ],
+      "title": "Total votes (PostgreSQL)",
+      "description": "Unique voters from PostgreSQL votes / vote_totals view",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": { "steps": [{ "color": "green", "value": null }] }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 8 },
+      "id": 3,
+      "targets": [
+        {
+          "expr": "max(backend_votes_current{option=\"Cats\"}) or max(result_votes_current{option=\"Cats\"}) or vector(0)",
+          "legendFormat": "Cats",
+          "refId": "A"
+        }
+      ],
+      "title": "Cats (current)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": { "steps": [{ "color": "green", "value": null }] }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 6, "x": 12, "y": 8 },
+      "id": 4,
+      "targets": [
+        {
+          "expr": "max(backend_votes_current{option=\"Dogs\"}) or max(result_votes_current{option=\"Dogs\"}) or vector(0)",
+          "legendFormat": "Dogs",
+          "refId": "A"
+        }
+      ],
+      "title": "Dogs (current)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 6, "x": 18, "y": 8 },
+      "id": 5,
+      "targets": [
+        {
+          "expr": "sum(worker_errors_total) or vector(0)",
+          "legendFormat": "errors",
+          "refId": "A"
+        }
+      ],
+      "title": "Worker errors",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 20,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 24, "x": 0, "y": 14 },
+      "id": 7,
+      "targets": [
+        {
+          "expr": "max(backend_votes_total) or sum(backend_votes_current) or vector(0)",
+          "legendFormat": "total votes",
+          "refId": "A"
+        },
+        {
+          "expr": "max(backend_votes_current{option=\"Cats\"}) or vector(0)",
+          "legendFormat": "Cats",
+          "refId": "B"
+        },
+        {
+          "expr": "max(backend_votes_current{option=\"Dogs\"}) or vector(0)",
+          "legendFormat": "Dogs",
+          "refId": "C"
+        }
+      ],
+      "title": "Totals over time (from PostgreSQL via backend)",
+      "type": "timeseries"
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": ["voting-app"],
+  "templating": { "list": [] },
+  "time": { "from": "now-15m", "to": "now" },
+  "timezone": "browser",
+  "title": "Cats vs Dogs — Voting",
+  "uid": "voting-app",
+  "version": 3
+}

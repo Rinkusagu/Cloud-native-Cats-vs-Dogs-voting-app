@@ -1,0 +1,6 @@
+*.md
+.gitignore
+.values-secrets.yaml
+values-secrets.yaml
+*.tfstate
+.DS_Store

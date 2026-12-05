@@ -1,0 +1,53 @@
+# Kind / local profile
+images:
+  pullPolicy: Never
+  backend:
+    repository: voting-app/backend
+    tag: local
+  vote:
+    repository: voting-app/vote
+    tag: local
+  worker:
+    repository: voting-app/worker
+    tag: local
+  result:
+    repository: voting-app/result
+    tag: local
+
+config:
+  backendUrl: http://backend:80
+  # Empty → browser uses same-origin /api proxy on vote/result
+  backendPublicUrl: ""
+  cloudMigrated: "false"
+
+secrets:
+  create: true
+  postgresPassword: "localdev_change_me"
+  redisPassword: ""
+  grafanaAdminPassword: "localdev_grafana"
+
+redis:
+  enabled: true
+  replicas: 1
+
+postgres:
+  enabled: true
+  replicas: 1
+
+backend:
+  replicas: 2
+
+vote:
+  replicas: 2
+
+result:
+  replicas: 2
+
+# Kind Grafana → in-cluster Prometheus (not Compose localhost:9090)
+monitoring:
+  enabled: true
+  grafana:
+    prometheusUrl: http://prometheus:9090
+
+externalServices:
+  enabled: false

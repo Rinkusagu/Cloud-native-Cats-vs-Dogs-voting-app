@@ -1,0 +1,14 @@
+apiVersion: v2
+name: voting-app
+description: Cloud-native Cats vs Dogs voting app (vote → Redis → worker → Postgres ← result)
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+keywords:
+  - voting
+  - redis
+  - postgresql
+  - gitops
+maintainers:
+  - name: voting-app
+home: https://github.com/YOUR_ORG/voting-app

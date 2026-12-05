@@ -1,0 +1,50 @@
+# Kind topology: 1 control-plane + 2 workers
+# Host ports are SEPARATE from Docker Compose (8080/3000/9090) so both can run together.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: voting-app
+nodes:
+  # --- control-plane (1) ---
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true,node-role.voting-app/control-plane=true"
+    extraPortMappings:
+      - containerPort: 80
+        hostPort: 80
+        protocol: TCP
+      - containerPort: 443
+        hostPort: 443
+        protocol: TCP
+      # Compose uses 8080 — Kind vote → 18080
+      - containerPort: 30080
+        hostPort: 18080
+        protocol: TCP
+      # Compose uses 8081 — Kind result → 18081
+      - containerPort: 30081
+        hostPort: 18081
+        protocol: TCP
+      # Compose uses 8082 — Kind backend → 18082
+      - containerPort: 30082
+        hostPort: 18082
+        protocol: TCP
+      # Compose uses 3000 — Kind Grafana → 13000
+      - containerPort: 30300
+        hostPort: 13000
+        protocol: TCP
+      # Compose uses 9090 — Kind Prometheus → 19090
+      - containerPort: 30090
+        hostPort: 19090
+        protocol: TCP
+  # --- workers (2) ---
+  - role: worker
+    labels:
+      node-role.voting-app/worker: "true"
+      node-role.voting-app/worker-index: "1"
+  - role: worker
+    labels:
+      node-role.voting-app/worker: "true"
+      node-role.voting-app/worker-index: "2"

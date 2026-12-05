@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: voting-app-cloud
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/YOUR_ORG/voting-app.git
+    targetRevision: HEAD
+    path: helm/voting-app
+    helm:
+      releaseName: voting-app
+      valueFiles:
+        - values.yaml
+        - values-cloud.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: voting-app
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+  # Create voting-secrets in-cluster before first sync (not in Git).

@@ -1,0 +1,68 @@
+# Cloud migrate profile (AKS + managed Redis/Postgres)
+# Fill redisHost / postgresHost after terraform apply. Do NOT put passwords here —
+# create Secret voting-secrets in-cluster from Terraform outputs.
+
+images:
+  pullPolicy: IfNotPresent
+  backend:
+    repository: ghcr.io/your-org/voting-app/backend
+    tag: latest
+  vote:
+    repository: ghcr.io/your-org/voting-app/vote
+    tag: latest
+  worker:
+    repository: ghcr.io/your-org/voting-app/worker
+    tag: latest
+  result:
+    repository: ghcr.io/your-org/voting-app/result
+    tag: latest
+
+secrets:
+  create: false
+  name: voting-secrets
+
+redis:
+  enabled: true
+  replicas: 0
+
+postgres:
+  enabled: true
+  replicas: 0
+
+config:
+  redisHost: REPLACE_MANAGED_REDIS_HOST
+  postgresHost: REPLACE_MANAGED_POSTGRES_HOST
+  cloudMigrated: "true"
+  backendUrl: http://backend:80
+
+externalServices:
+  enabled: true
+  redisHostname: REPLACE_MANAGED_REDIS_HOST
+  postgresHostname: REPLACE_MANAGED_POSTGRES_HOST
+
+backend:
+  service:
+    type: LoadBalancer
+    nodePort: null
+
+vote:
+  service:
+    type: LoadBalancer
+    nodePort: null
+
+result:
+  service:
+    type: LoadBalancer
+    nodePort: null
+
+monitoring:
+  enabled: true
+  prometheus:
+    service:
+      type: ClusterIP
+      nodePort: null
+  grafana:
+    prometheusUrl: http://prometheus:9090
+    service:
+      type: LoadBalancer
+      nodePort: null

@@ -1,0 +1,16 @@
+# Scale down in-cluster Redis/Postgres when using managed cloud services
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: voting-app
+spec:
+  replicas: 0
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+  namespace: voting-app
+spec:
+  replicas: 0

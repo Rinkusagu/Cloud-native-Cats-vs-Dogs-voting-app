@@ -1,0 +1,95 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+**/secrets.yaml
+**/secret*.yaml
+!**/secret*.example.yaml
+!k8s/overlays/local/secret.yaml
+!helm/**/templates/secret.yaml
+# Helm secret overrides (never commit real passwords)
+helm/**/values-secrets.yaml
+helm/**/.values-secrets.yaml
+# Cloud secrets must never be committed — create them from Terraform outputs
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+dist/
+build/
+.next/
+coverage/
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.dll
+*.pdb
+project.lock.json
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Docker / local data
+*.log
+data/
+postgres-data/
+redis-data/
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+.terraform.lock.hcl
+
+# Kind / kube
+kind-config.local.yaml
+kubeconfig*
+*.kubeconfig
+
+# Monitoring / dumps
+*.tar.gz
+heapdump*
+otel-data/
+
+# Misc
+tmp/
+temp/
+.cache/

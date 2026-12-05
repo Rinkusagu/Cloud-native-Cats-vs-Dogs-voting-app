@@ -1,0 +1,26 @@
+Cats vs Dogs voting app deployed with Helm.
+
+  Release:   {{ .Release.Name }}
+  Namespace: {{ include "voting-app.namespace" . }}
+  Cloud:     {{ .Values.config.cloudMigrated }}
+
+{{- if eq .Values.vote.service.type "NodePort" }}
+
+Kind host ports (separate from Compose 8080/3000/9090):
+  Vote:       http://localhost:18080
+  Results:    http://localhost:18081
+  Backend:    http://localhost:18082
+  Prometheus: http://localhost:19090
+  Grafana:    http://localhost:13000  (→ in-cluster prometheus:9090)
+{{- else }}
+
+Services use type={{ .Values.vote.service.type }}. Fetch external endpoints with:
+  kubectl get svc -n {{ include "voting-app.namespace" . }} vote result grafana
+{{- end }}
+
+Secrets:
+{{- if .Values.secrets.create }}
+  Created by chart (local demo only).
+{{- else }}
+  Expect existing Secret/{{ include "voting-app.secretName" . }} (create from Terraform / secret manager).
+{{- end }}

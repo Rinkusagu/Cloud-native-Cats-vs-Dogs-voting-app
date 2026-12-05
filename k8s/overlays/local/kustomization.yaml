@@ -1,0 +1,37 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+  - secret.yaml
+images:
+  - name: ghcr.io/your-org/voting-app/vote
+    newName: voting-app/vote
+    newTag: local
+  - name: ghcr.io/your-org/voting-app/worker
+    newName: voting-app/worker
+    newTag: local
+  - name: ghcr.io/your-org/voting-app/result
+    newName: voting-app/result
+    newTag: local
+patches:
+  - target:
+      kind: Deployment
+      name: vote
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never
+  - target:
+      kind: Deployment
+      name: worker
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never
+  - target:
+      kind: Deployment
+      name: result
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never

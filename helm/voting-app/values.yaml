@@ -1,0 +1,187 @@
+# Default values — override with values-local.yaml / values-cloud.yaml
+
+nameOverride: ""
+fullnameOverride: ""
+
+namespace:
+  create: true
+  name: voting-app
+
+global:
+  labels:
+    app.kubernetes.io/part-of: voting-app
+
+options:
+  a: Cats
+  b: Dogs
+
+images:
+  pullPolicy: IfNotPresent
+  backend:
+    repository: ghcr.io/your-org/voting-app/backend
+    tag: latest
+  vote:
+    repository: ghcr.io/your-org/voting-app/vote
+    tag: latest
+  worker:
+    repository: ghcr.io/your-org/voting-app/worker
+    tag: latest
+  result:
+    repository: ghcr.io/your-org/voting-app/result
+    tag: latest
+
+# Secrets: prefer creating externally in cloud; local can create from values
+secrets:
+  create: false
+  name: voting-secrets
+  # Only used when secrets.create=true (local demo). Never commit real cloud passwords.
+  postgresPassword: "changeme_use_strong_password"
+  redisPassword: ""
+  grafanaAdminPassword: "changeme_grafana"
+
+config:
+  redisHost: redis
+  redisPort: "6379"
+  postgresHost: db
+  postgresPort: "5432"
+  postgresDb: votes
+  postgresUser: postgres
+  otelEndpoint: http://otel-collector:4317
+  otelNamespace: voting-app
+  workerPollMs: "100"
+  cloudMigrated: "false"
+  backendUrl: http://backend:80
+  backendPublicUrl: ""
+
+redis:
+  enabled: true
+  image: redis:7.2-alpine
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+postgres:
+  enabled: true
+  image: postgres:16-alpine
+  replicas: 1
+  persistence:
+    enabled: true
+    size: 5Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+backend:
+  replicas: 2
+  port: 8082
+  corsOrigins: "*"
+  service:
+    type: NodePort
+    port: 80
+    nodePort: 30082
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+vote:
+  replicas: 2
+  port: 8080
+  service:
+    type: NodePort
+    port: 80
+    nodePort: 30080
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+worker:
+  replicas: 1
+  metricsPort: 9091
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+result:
+  replicas: 2
+  port: 8081
+  service:
+    type: NodePort
+    port: 80
+    nodePort: 30081
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+monitoring:
+  enabled: true
+  otel:
+    image: otel/opentelemetry-collector-contrib:0.104.0
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        cpu: 250m
+        memory: 256Mi
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    # Kind host 19090 (Compose uses 9090) — separate stacks
+    service:
+      type: NodePort
+      port: 9090
+      nodePort: 30090
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+  grafana:
+    image: grafana/grafana:11.1.0
+    adminUser: admin
+    # Datasource always points at in-cluster Prometheus service
+    prometheusUrl: http://prometheus:9090
+    # Kind host 13000 (Compose uses 3000) — separate stacks
+    service:
+      type: NodePort
+      port: 3000
+      nodePort: 30300
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        cpu: 250m
+        memory: 256Mi
+
+# Optional ExternalName stubs when using managed cloud data services
+externalServices:
+  enabled: false
+  redisHostname: ""
+  postgresHostname: ""

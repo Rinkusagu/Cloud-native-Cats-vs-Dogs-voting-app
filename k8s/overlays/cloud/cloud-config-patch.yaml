@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: voting-config
+  namespace: voting-app
+data:
+  VOTE_OPTION_A: "Cats"
+  VOTE_OPTION_B: "Dogs"
+  # Point at managed Redis / Postgres after terraform migrate
+  REDIS_HOST: "REPLACE_MANAGED_REDIS_HOST"
+  REDIS_PORT: "6379"
+  POSTGRES_HOST: "REPLACE_MANAGED_POSTGRES_HOST"
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: "votes"
+  POSTGRES_USER: "postgres"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4317"
+  OTEL_SERVICE_NAMESPACE: "voting-app"
+  WORKER_POLL_MS: "100"
+  CLOUD_MIGRATED: "true"
