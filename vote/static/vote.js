@@ -23,8 +23,18 @@
     });
   }
 
+  function newVoterId() {
+    if (window.crypto && crypto.randomUUID) {
+      return crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+    }
+    return `${Date.now().toString(16)}${Math.random().toString(16).slice(2, 10)}`.slice(0, 16);
+  }
+
   async function castVote(vote) {
     const label = vote === "a" ? cfg.optionA : cfg.optionB;
+    // Fresh id per click so each ballot counts (Results + Grafana move every time)
+    const voterId = newVoterId();
+    cfg.voterId = voterId;
     buttons.forEach((b) => {
       b.disabled = true;
     });
@@ -36,10 +46,10 @@
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
-          "X-Voter-Id": cfg.voterId || "",
+          "X-Voter-Id": voterId,
         },
         credentials: "same-origin",
-        body: JSON.stringify({ vote, voter_id: cfg.voterId }),
+        body: JSON.stringify({ vote, voter_id: voterId }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {

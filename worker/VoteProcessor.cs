@@ -58,6 +58,11 @@ public sealed class VoteProcessor : BackgroundService
         await using var redis = await ConnectionMultiplexer.ConnectAsync(options);
         var db = redis.GetDatabase();
 
+        // Prime Prometheus series so Grafana panels are never empty
+        Processed.WithLabels("a");
+        Processed.WithLabels("b");
+        Errors.IncTo(0);
+
         _logger.LogInformation("Worker listening on Redis queue 'votes'");
 
         while (!stoppingToken.IsCancellationRequested)
@@ -79,7 +84,7 @@ public sealed class VoteProcessor : BackgroundService
                     continue;
                 }
 
-                await UpsertVoteAsync(payload, stoppingToken);
+                await InsertVoteAsync(payload, stoppingToken);
                 Processed.WithLabels(payload.Vote).Inc();
                 _logger.LogInformation("Persisted vote {Vote} for {Voter}", payload.Vote, payload.VoterId);
             }
@@ -128,19 +133,18 @@ public sealed class VoteProcessor : BackgroundService
         throw new InvalidOperationException("Could not initialize PostgreSQL schema");
     }
 
-    private async Task UpsertVoteAsync(VoteMessage vote, CancellationToken ct)
+    private async Task InsertVoteAsync(VoteMessage vote, CancellationToken ct)
     {
+        // Each cast is a new row so Results + Grafana totals move on every click
+        // (voter_id is only used for tracing, not as the primary key).
         await using var conn = new NpgsqlConnection(_pgConn);
         await conn.OpenAsync(ct);
         await using var cmd = new NpgsqlCommand(
             """
-            INSERT INTO votes (id, vote) VALUES (@id, @vote)
-            ON CONFLICT (id) DO UPDATE
-              SET vote = EXCLUDED.vote,
-                  updated_at = NOW();
+            INSERT INTO votes (id, vote) VALUES (@id, @vote);
             """,
             conn);
-        cmd.Parameters.AddWithValue("id", vote.VoterId);
+        cmd.Parameters.AddWithValue("id", Guid.NewGuid().ToString("N"));
         cmd.Parameters.AddWithValue("vote", vote.Vote);
         await cmd.ExecuteNonQueryAsync(ct);
     }

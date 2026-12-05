@@ -53,7 +53,7 @@ SCORES_GAUGE = Gauge(
 )
 TOTAL_GAUGE = Gauge(
     "backend_votes_total",
-    "Total unique voters (rows in PostgreSQL votes table)",
+    "Total votes cast (rows in PostgreSQL votes table)",
 )
 
 
@@ -193,6 +193,16 @@ def api_catalog() -> dict:
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     ensure_schema()
+    # Prime Prometheus series so Grafana rate() panels are never "No data"
+    VOTES_TOTAL.labels(option=OPTION_A)
+    VOTES_TOTAL.labels(option=OPTION_B)
+    SCORES_GAUGE.labels(option=OPTION_A).set(0)
+    SCORES_GAUGE.labels(option=OPTION_B).set(0)
+    TOTAL_GAUGE.set(0)
+    try:
+        fetch_scores()
+    except Exception:  # noqa: BLE001
+        logger.debug("startup scores refresh skipped", exc_info=True)
     yield
 
 

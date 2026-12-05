@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS votes (
 
 CREATE INDEX IF NOT EXISTS idx_votes_vote ON votes (vote);
 
--- Aggregated totals for Grafana / API (unique voters = rows in votes)
+-- Aggregated totals for Grafana / API (each cast = one row)
 CREATE OR REPLACE VIEW vote_totals AS
 SELECT
   COUNT(*)::int AS total_votes,
