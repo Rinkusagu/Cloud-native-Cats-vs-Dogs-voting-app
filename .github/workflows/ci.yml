@@ -8,6 +8,7 @@ on:
 
 env:
   REGISTRY: ghcr.io
+  # GHCR/OCI tags must be lowercase; github.repository may contain uppercase
   IMAGE_PREFIX: ${{ github.repository }}
 
 jobs:
@@ -90,6 +91,8 @@ jobs:
         service: [backend, vote, worker, result]
     steps:
       - uses: actions/checkout@v4
+      - name: Lowercase image prefix for GHCR
+        run: echo "IMAGE_PREFIX=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
       - uses: docker/setup-buildx-action@v3
       - name: Log in to GHCR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
